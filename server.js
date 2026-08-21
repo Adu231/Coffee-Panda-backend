@@ -1,7 +1,9 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import { connectDB } from './config/db.js';
+import { connectDB, isDbConnected } from './config/db.js';
 
 import authRoutes from './routes/authRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
@@ -10,21 +12,21 @@ import orderRoutes from './routes/orderRoutes.js';
 import offerRoutes from './routes/offerRoutes.js';
 import settingRoutes from './routes/settingRoutes.js';
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health Check
+// Health Check Endpoint
 app.get('/api/health', (req, res) => {
-  res.json({
-    success: true,
-    status: 'ONLINE',
+  const dbStatus = isDbConnected();
+  res.status(dbStatus ? 200 : 503).json({
+    success: dbStatus,
+    status: dbStatus ? 'ONLINE' : 'DATABASE_OFFLINE',
+    mongoDbConnected: dbStatus,
     service: 'Coffee Panda Cafe REST API Server',
     timestamp: new Date().toISOString(),
   });
@@ -45,22 +47,22 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[Error Handler]', err);
+  console.error('[Global Error Handler]', err);
   res.status(err.status || 500).json({
     success: false,
     message: err.message || 'Internal Server Error',
   });
 });
 
-// Start Server
+// Start Server strictly AFTER MongoDB connects
 const startServer = async () => {
+  console.log(`[Server] Initializing Coffee Panda Backend Services...`);
   await connectDB();
+
   app.listen(PORT, () => {
-    console.log(`=================================================`);
-    console.log(`🚀 Coffee Panda Cafe Backend Server Ready!`);
+    console.log(`🚀 Coffee Panda Backend Server listening on port ${PORT}`);
     console.log(`📡 URL: http://localhost:${PORT}`);
     console.log(`⚡ Health check: http://localhost:${PORT}/api/health`);
-    console.log(`=================================================`);
   });
 };
 

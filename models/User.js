@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true },
     role: {
       type: String,
-      enum: ['CUSTOMER', 'KITCHEN_STAFF', 'ADMIN'],
+      enum: ['CUSTOMER', 'KITCHEN_STAFF', 'ADMIN', 'DELIVERY_PARTNER'],
       default: 'CUSTOMER',
     },
     status: {
@@ -16,13 +16,14 @@ const userSchema = new mongoose.Schema(
       enum: ['ACTIVE', 'INACTIVE', 'SUSPENDED'],
       default: 'ACTIVE',
     },
-    addresses: [
+    savedAddresses: [
       {
-        label: String,
-        addressText: String,
-        latitude: Number,
-        longitude: Number,
-        isDefault: Boolean,
+        address: { type: String, required: true },
+        landmark: { type: String, default: '' },
+        deliveryInstructions: { type: String, default: '' },
+        latitude: { type: Number, required: true },
+        longitude: { type: Number, required: true },
+        type: { type: String, default: 'Home' },
       },
     ],
   },
