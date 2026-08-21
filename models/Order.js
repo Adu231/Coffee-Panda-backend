@@ -27,8 +27,10 @@ const orderSchema = new mongoose.Schema(
     },
     rejectionReason: { type: String, default: '' },
     deliveryAddress: { type: String, required: true },
-    latitude: { type: Number },
-    longitude: { type: Number },
+    landmark: { type: String, default: '' },
+    deliveryInstructions: { type: String, default: '' },
+    latitude: { type: Number, required: true },
+    longitude: { type: Number, required: true },
     specialInstructions: { type: String, default: '' },
   },
   { timestamps: true }

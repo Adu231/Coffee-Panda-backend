@@ -52,7 +52,7 @@ let initialOrders = [
 
 export const createOrder = async (req, res) => {
   try {
-    const { items, deliveryAddress, latitude, longitude, specialInstructions, discount } = req.body;
+    const { items, deliveryAddress, landmark, deliveryInstructions, latitude, longitude, specialInstructions, discount } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ success: false, message: 'Cart items cannot be empty.' });
     }
@@ -75,7 +75,7 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    const deliveryCharge = 2.5;
+    const deliveryCharge = 35;
     const appliedDiscount = Number(discount || 0);
     const totalAmount = Math.max(0, subtotal + deliveryCharge - appliedDiscount);
     const orderNum = 'ORD-' + Date.now().toString().slice(-6);
@@ -84,7 +84,7 @@ export const createOrder = async (req, res) => {
       orderNumber: orderNum,
       customer: req.user.id || req.user._id,
       customerName: req.user.name || 'Valued Customer',
-      customerPhone: req.user.phone || '+1000000000',
+      customerPhone: req.user.phone || '+91 98765 43210',
       items: formattedItems,
       subtotal: Number(subtotal.toFixed(2)),
       deliveryCharge,
@@ -94,8 +94,10 @@ export const createOrder = async (req, res) => {
       paymentStatus: 'PENDING',
       orderStatus: 'Pending',
       deliveryAddress,
-      latitude: latitude ? Number(latitude) : 37.7749,
-      longitude: longitude ? Number(longitude) : -122.4194,
+      landmark: landmark || '',
+      deliveryInstructions: deliveryInstructions || '',
+      latitude: latitude ? Number(latitude) : 18.1861,
+      longitude: longitude ? Number(longitude) : 76.0416,
       specialInstructions: specialInstructions || '',
     };
 
